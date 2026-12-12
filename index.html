@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML & CSS Reference Cheatsheet</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Clean minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f4f4f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1aa;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Minimalist Top Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-zinc-200">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <!-- Top Row: Title + Global Toggle -->
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold text-sm px-2 py-0.5 bg-zinc-900 text-white rounded">&lt;/&gt;</span>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900">HTML & CSS Cheatsheet</h1>
+                </div>
+
+                <button 
+                    id="toggleAllBtn" 
+                    onclick="toggleAllExplanations()" 
+                    class="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white hover:bg-zinc-100 text-xs font-medium text-zinc-700 transition active:scale-95 whitespace-nowrap"
+                >
+                    Show All Explanations
+                </button>
+            </div>
+
+            <!-- Second Row: Instant Search Input -->
+            <div class="relative mb-2.5">
+                <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Filter by tag, CSS property, or keyword (e.g. background, flex, img, font)..." 
+                    class="w-full pl-9 pr-9 py-2 bg-zinc-100 border border-zinc-200 focus:bg-white focus:border-zinc-900 rounded-lg text-sm text-zinc-900 placeholder-zinc-500 focus:outline-none transition"
+                >
+                <button 
+                    id="clearSearchBtn" 
+                    onclick="clearSearch()" 
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-800 p-1"
+                    aria-label="Clear search"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Third Row: Horizontal Scrollable Category Tabs -->
+            <nav id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Populated by JS -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Single-Column Reference List -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+        <!-- Results Counter -->
+        <div class="flex items-center justify-between text-xs text-zinc-500 mb-3">
+            <span id="resultsCount">Loading snippets...</span>
+            <span>Tap <strong>?</strong> for explanation</span>
+        </div>
+
+        <!-- Snippets List -->
+        <div id="snippetsList" class="space-y-2.5">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12 px-4 bg-white border border-zinc-200 rounded-xl">
+            <p class="text-sm font-medium text-zinc-800">No matching snippets found.</p>
+            <p class="text-xs text-zinc-500 mt-1">Try another tag, property, or reset your filter.</p>
+            <button onclick="resetFilters()" class="mt-3 px-3.5 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-zinc-800 transition">
+                Reset Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-zinc-200 bg-white py-4 mt-8">
+        <div class="max-w-4xl mx-auto px-4 flex items-center justify-between text-xs text-zinc-400">
+            <span>HTML5 & CSS3 Quick Reference</span>
+            <span>Click Copy to paste directly into your editor</span>
+        </div>
+    </footer>
+
+    <!-- Copy Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-200 bg-zinc-900 text-white px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>Copied to clipboard</span>
+    </div>
+
+    <script>
+        // Comprehensive HTML & CSS Reference Database
+        const snippets = [
+            // 1. HTML Boilerplate & Structure
+            {
+                id: 'html-boilerplate',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'HTML5 Starter Boilerplate',
+                code: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Page Title</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <!-- Content goes here -->\n</body>\n</html>`,
+                explanation: 'The mandatory skeleton for every webpage. <head> holds metadata, title, and CSS links. <body> holds everything visible on screen.'
+            },
+            {
+                id: 'html-link-css',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'Link External CSS File',
+                code: `<link rel="stylesheet" href="style.css">`,
+                explanation: 'Connects an external CSS file to your HTML document. Place this inside the <head> tag.'
+            },
+            {
+                id: 'html-google-fonts',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'Link Google Fonts',
+                code: `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">`,
+                explanation: 'Loads custom fonts from Google Fonts inside <head>. After linking, apply it in CSS with font-family: "Inter", sans-serif;'
+            },
+            {
+                id: 'html-favicon',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'Favicon (Browser Tab Icon)',
+                code: `<link rel="icon" type="image/png" href="favicon.png">`,
+                explanation: 'Sets the small icon displayed next to your page title in browser tabs. Place inside <head>.'
+            },
+            {
+                id: 'html-meta-viewport',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'Mobile Responsive Viewport Meta',
+                code: `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
+                explanation: 'Ensures your site scales properly on smartphones and tablets instead of zooming out like a tiny desktop page.'
+            },
+            {
+                id: 'html-title',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'Document Title',
+                code: `<title>My Website</title>`,
+                explanation: 'Sets the text shown in the browser tab and search engine results. Place inside <head>.'
+            },
+            {
+                id: 'html-comment',
+                category: 'HTML Boilerplate & Structure',
+                lang: 'HTML',
+                title: 'HTML Comment',
+                code: `<!-- This is a comment, invisible on the page -->`,
+                explanation: 'Adds notes in your HTML code for yourself or teammates. Browsers completely ignore comments.'
+            },
+
+            // 2. HTML Text & Lists
+            {
+                id: 'html-headings',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Headings (H1 to H6)',
+                code: `<h1>Main Heading</h1>\n<h2>Section Heading</h2>\n<h3>Sub-heading</h3>\n<h4>Heading 4</h4>\n<h5>Heading 5</h5>\n<h6>Smallest Heading</h6>`,
+                explanation: 'Defines headings from most important (<h1>) to least important (<h6>). Use only one <h1> per page for SEO.'
+            },
+            {
+                id: 'html-p',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Paragraph',
+                code: `<p>This is a standard paragraph of text.</p>`,
+                explanation: 'Defines a block of text. Browsers automatically add vertical margin before and after each <p>.'
+            },
+            {
+                id: 'html-br-hr',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Line Break & Horizontal Divider',
+                code: `First line<br>\nSecond line\n<hr>`,
+                explanation: '<br> forces a single line break without starting a new paragraph. <hr> draws a horizontal line to separate sections.'
+            },
+            {
+                id: 'html-strong-em',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Bold & Italic Text',
+                code: `<strong>Bold important text</strong>\n<em>Italic emphasized text</em>`,
+                explanation: '<strong> makes text bold and marks it as important. <em> italicizes text for emphasis.'
+            },
+            {
+                id: 'html-span',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Inline Span Wrapper',
+                code: `<p>Price: <span class="highlight">$29</span></p>`,
+                explanation: 'An inline container used to target and style a specific word or phrase inside a line of text without breaking the line.'
+            },
+            {
+                id: 'html-blockquote',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Blockquote',
+                code: `<blockquote cite="https://example.com">\n  "Simplicity is the ultimate sophistication."\n</blockquote>`,
+                explanation: 'Used for longer quotes from external sources. Browsers usually indent blockquotes by default.'
+            },
+            {
+                id: 'html-code-pre',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Inline Code & Preformatted Block',
+                code: `<p>Use the <code>display: flex;</code> property.</p>\n<pre><code>Line 1\n  Indented Line 2</code></pre>`,
+                explanation: '<code> displays text in monospace font. <pre> preserves exact spaces and line breaks.'
+            },
+            {
+                id: 'html-ul',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Unordered (Bullet) List',
+                code: `<ul>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>Third item</li>\n</ul>`,
+                explanation: 'Creates a bulleted list. Every list item must be wrapped inside an <li> tag.'
+            },
+            {
+                id: 'html-ol',
+                category: 'HTML Text & Lists',
+                lang: 'HTML',
+                title: 'Ordered (Numbered) List',
+                code: `<ol>\n  <li>Step one</li>\n  <li>Step two</li>\n  <li>Step three</li>\n</ol>`,
+                explanation: 'Creates an automatically numbered list (1, 2, 3...). Wrap each item in <li>.'
+            },
+
+            // 3. HTML Links, Media & Tables
+            {
+                id: 'html-a',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'Hyperlink (Anchor Tag)',
+                code: `<a href="https://example.com" target="_blank" rel="noopener">Visit Site</a>`,
+                explanation: 'Creates a clickable link. href sets the destination URL. target="_blank" opens the link in a new browser tab.'
+            },
+            {
+                id: 'html-img',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'Image',
+                code: `<img src="images/photo.jpg" alt="Description of image" width="400">`,
+                explanation: 'Embeds an image. src is the file path or URL; alt provides fallback text for accessibility and broken images.'
+            },
+            {
+                id: 'html-audio',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'Audio Player',
+                code: `<audio controls>\n  <source src="audio.mp3" type="audio/mpeg">\n  Your browser does not support audio.\n</audio>`,
+                explanation: 'Embeds a native audio player with play, pause, and volume controls via the controls attribute.'
+            },
+            {
+                id: 'html-video',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'Video Player',
+                code: `<video controls width="640" poster="thumbnail.jpg">\n  <source src="video.mp4" type="video/mp4">\n</video>`,
+                explanation: 'Embeds a video player. Add autoplay muted loop attributes if you want a silent background video.'
+            },
+            {
+                id: 'html-iframe',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'Iframe / YouTube Embed',
+                code: `<iframe src="https://www.youtube.com/embed/VIDEO_ID" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
+                explanation: 'Embeds another webpage, map, or YouTube video directly inside your page.'
+            },
+            {
+                id: 'html-table',
+                category: 'HTML Links, Media & Tables',
+                lang: 'HTML',
+                title: 'HTML Table',
+                code: `<table>\n  <thead>\n    <tr>\n      <th>Name</th>\n      <th>Role</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Alex</td>\n      <td>Developer</td>\n    </tr>\n  </tbody>\n</table>`,
+                explanation: 'Creates a data table. <tr> defines a row, <th> defines a bold header cell, and <td> defines a standard data cell.'
+            },
+
+            // 4. HTML Forms & Semantic
+            {
+                id: 'html-div',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Generic Div Container',
+                code: `<div class="container">\n  <!-- Group elements together -->\n</div>`,
+                explanation: 'A block-level container with no visual style of its own. Used to group elements for CSS layout and styling.'
+            },
+            {
+                id: 'html-semantic-layout',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Semantic Layout Tags',
+                code: `<header>Top Header</header>\n<nav>Navigation Links</nav>\n<main>\n  <section>Content Section</section>\n  <article>Blog Post / Card</article>\n  <aside>Sidebar</aside>\n</main>\n<footer>Bottom Footer</footer>`,
+                explanation: 'Behave like <div> tags, but give clear structural meaning to your code for better readability and SEO.'
+            },
+            {
+                id: 'html-form',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Basic Form Wrapper',
+                code: `<form action="/submit" method="POST">\n  <!-- Form inputs go here -->\n  <button type="submit">Send</button>\n</form>`,
+                explanation: 'Wraps user inputs to collect and submit data. action sets where data is sent; method is usually GET or POST.'
+            },
+            {
+                id: 'html-input-label',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Label & Text Input',
+                code: `<label for="username">Username</label>\n<input type="text" id="username" name="username" placeholder="Enter name" required>`,
+                explanation: '<input> creates a form field (change type to "email", "password", "number", "checkbox", or "date"). Matching for and id links the label.'
+            },
+            {
+                id: 'html-textarea',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Multi-line Textarea',
+                code: `<textarea name="message" rows="4" cols="40" placeholder="Write your message..."></textarea>`,
+                explanation: 'Creates a multi-line text input box, ideal for comments or contact form messages.'
+            },
+            {
+                id: 'html-select',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Dropdown Select Menu',
+                code: `<select name="country">\n  <option value="us">United States</option>\n  <option value="uk">United Kingdom</option>\n  <option value="it">Italy</option>\n</select>`,
+                explanation: 'Creates a dropdown list. Each <option> represents a selectable item; value is what gets submitted.'
+            },
+            {
+                id: 'html-button',
+                category: 'HTML Forms & Semantic',
+                lang: 'HTML',
+                title: 'Button Element',
+                code: `<button type="button" class="btn">Click Me</button>`,
+                explanation: 'Creates a clickable button. Use type="submit" inside forms, or type="button" for interactive UI buttons.'
+            },
+
+            // 5. CSS Colors & Backgrounds
+            {
+                id: 'css-reset',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Universal CSS Reset & Smooth Scroll',
+                code: `* {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n}\n\nhtml {\n  scroll-behavior: smooth;\n}`,
+                explanation: 'Removes default browser margins/paddings, makes width calculations predictable with border-box, and enables smooth anchor scrolling.'
+            },
+            {
+                id: 'css-variables',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'CSS Custom Properties (Variables)',
+                code: `:root {\n  --main-color: #2563eb;\n  --bg-dark: #111827;\n}\n\n.button {\n  background-color: var(--main-color);\n}`,
+                explanation: 'Define reusable theme colors or values inside :root and reference them anywhere using var(--name).'
+            },
+            {
+                id: 'css-color-bg',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Text Color & Background Color',
+                code: `body {\n  background-color: #ffffff;\n  color: #18181b;\n}`,
+                explanation: 'background-color sets the fill color behind an element. color sets the foreground text color (accepts hex, rgb, rgba, or color names).'
+            },
+            {
+                id: 'css-bg-image',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Full Cover Background Image',
+                code: `.hero {\n  background-image: url('hero.jpg');\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;\n}`,
+                explanation: 'Sets an image as background. cover scales it to fill the container without stretching; center keeps the focal point centered.'
+            },
+            {
+                id: 'css-bg-fixed',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Fixed Parallax Background',
+                code: `.parallax {\n  background-image: url('bg.jpg');\n  background-size: cover;\n  background-attachment: fixed;\n}`,
+                explanation: 'Keeps the background image fixed relative to the viewport while the page content scrolls over it.'
+            },
+            {
+                id: 'css-gradient',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Linear Gradient Background',
+                code: `.banner {\n  background: linear-gradient(135deg, #3b82f6, #8b5cf6);\n}`,
+                explanation: 'Creates a smooth color transition between two or more colors at a specified angle (e.g., 90deg, 135deg, to right).'
+            },
+            {
+                id: 'css-opacity',
+                category: 'CSS Colors & Backgrounds',
+                lang: 'CSS',
+                title: 'Element Opacity & RGBA Transparency',
+                code: `.faded-box {\n  opacity: 0.8;\n}\n.transparent-bg {\n  background-color: rgba(0, 0, 0, 0.5);\n}`,
+                explanation: 'opacity (0 to 1) makes the whole element and its text transparent. rgba() makes only the background color transparent.'
+            },
+
+            // 6. CSS Typography & Fonts
+            {
+                id: 'css-import-font',
+                category: 'CSS Typography & Fonts',
+                lang: 'CSS',
+                title: 'Import Google Font / @font-face',
+                code: `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');\n\n/* Or local custom font file: */\n@font-face {\n  font-family: 'MyCustomFont';\n  src: url('fonts/myfont.woff2') format('woff2');\n}`,
+                explanation: 'Put @import at the very top of your CSS file to load a Google Font, or use @font-face to load local font files.'
+            },
+            {
+                id: 'css-font-family',
+                category: 'CSS Typography & Fonts',
+                lang: 'CSS',
+                title: 'Font Family & Fallback Stack',
+                code: `body {\n  font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;\n}`,
+                explanation: 'Sets the typeface. Always include fallback fonts separated by commas in case the primary font fails to load.'
+            },
+            {
+                id: 'css-font-size-weight',
+                category: 'CSS Typography & Fonts',
+                lang: 'CSS',
+                title: 'Font Size, Weight & Line Height',
+                code: `p {\n  font-size: 16px;\n  font-weight: 400;\n  line-height: 1.6;\n  letter-spacing: 0.02em;\n}`,
+                explanation: 'font-size controls text size (px or rem). font-weight sets boldness (400 normal, 700 bold). line-height improves readability.'
+            },
+            {
+                id: 'css-text-styling',
+                category: 'CSS Typography & Fonts',
+                lang: 'CSS',
+                title: 'Text Align, Transform & Link Reset',
+                code: `h1 {\n  text-align: center;\n  text-transform: uppercase;\n}\n\na {\n  text-decoration: none;\n  color: inherit;\n}`,
+                explanation: 'text-align aligns text (left, center, right). text-decoration: none removes the default underline from <a> links.'
+            },
+            {
+                id: 'css-text-shadow',
+                category: 'CSS Typography & Fonts',
+                lang: 'CSS',
+                title: 'Text Shadow',
+                code: `h1 {\n  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);\n}`,
+                explanation: 'Adds a shadow behind text: horizontal offset, vertical offset, blur radius, and shadow color.'
+            },
+
+            // 7. CSS Box Model & Borders
+            {
+                id: 'css-dimensions',
+                category: 'CSS Box Model & Borders',
+                lang: 'CSS',
+                title: 'Width, Max-Width & Full Viewport Height',
+                code: `.container {\n  width: 100%;\n  max-width: 1200px;\n  min-height: 100vh;\n}`,
+                explanation: 'width: 100% with max-width keeps content responsive on mobile while capping width on large screens. 100vh equals 100% of screen height.'
+            },
+            {
+                id: 'css-margin-padding',
+                category: 'CSS Box Model & Borders',
+                lang: 'CSS',
+                title: 'Margin, Padding & Horizontal Block Centering',
+                code: `.box {\n  padding: 20px;\n  margin: 0 auto;\n}`,
+                explanation: 'padding creates space INSIDE the border; margin creates space OUTSIDE. margin: 0 auto centers a block element with a set width.'
+            },
+            {
+                id: 'css-border-radius',
+                category: 'CSS Box Model & Borders',
+                lang: 'CSS',
+                title: 'Borders, Rounded Corners & Circle',
+                code: `.card {\n  border: 1px solid #e4e4e7;\n  border-radius: 12px;\n}\n.avatar {\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n}`,
+                explanation: 'border sets width, style, and color. border-radius rounds corners; 50% turns a square element into a perfect circle.'
+            },
+            {
+                id: 'css-overflow',
+                category: 'CSS Box Model & Borders',
+                lang: 'CSS',
+                title: 'Overflow Control',
+                code: `.image-wrapper {\n  overflow: hidden;\n}\n.scroll-box {\n  max-height: 300px;\n  overflow-y: auto;\n}`,
+                explanation: 'overflow: hidden clips content spilling outside rounded corners. overflow: auto adds scrollbars only when content exceeds container height.'
+            },
+
+            // 8. CSS Flexbox & Grid
+            {
+                id: 'css-flex-row',
+                category: 'CSS Flexbox & Grid',
+                lang: 'CSS',
+                title: 'Flexbox Row & Alignment',
+                code: `.flex-row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n}`,
+                explanation: 'Places child items side-by-side. justify-content aligns horizontally (center, space-between); align-items aligns vertically; gap spaces items.'
+            },
+            {
+                id: 'css-flex-col-wrap',
+                category: 'CSS Flexbox & Grid',
+                lang: 'CSS',
+                title: 'Flex Direction Column & Wrap',
+                code: `.flex-stack {\n  display: flex;\n  flex-direction: column;\n  flex-wrap: wrap;\n  gap: 12px;\n}`,
+                explanation: 'flex-direction: column stacks items vertically. flex-wrap: wrap lets items drop onto a new line when space runs out.'
+            },
+            {
+                id: 'css-perfect-center',
+                category: 'CSS Flexbox & Grid',
+                lang: 'CSS',
+                title: 'Perfect Center Trick (2 Lines)',
+                code: `.center-box {\n  display: grid;\n  place-items: center;\n}`,
+                explanation: 'The shortest modern CSS trick to center any child element both horizontally and vertically inside a container.'
+            },
+            {
+                id: 'css-grid-responsive',
+                category: 'CSS Flexbox & Grid',
+                lang: 'CSS',
+                title: 'Responsive Auto-Fit CSS Grid',
+                code: `.grid-cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));\n  gap: 20px;\n}`,
+                explanation: 'Automatically creates as many columns as fit (minimum 260px each) and stacks them cleanly on mobile without media queries.'
+            },
+
+            // 9. CSS Effects & Hover
+            {
+                id: 'css-position',
+                category: 'CSS Effects & Hover',
+                lang: 'CSS',
+                title: 'Positioning (Relative, Absolute, Fixed, Sticky)',
+                code: `.parent {\n  position: relative;\n}\n.badge {\n  position: absolute;\n  top: 10px;\n  right: 10px;\n  z-index: 10;\n}`,
+                explanation: 'relative sets the anchor box; absolute positions inside it. fixed sticks to the screen; sticky sticks on scroll. z-index controls stacking layer.'
+            },
+            {
+                id: 'css-shadow-cursor',
+                category: 'CSS Effects & Hover',
+                lang: 'CSS',
+                title: 'Box Shadow & Pointer Cursor',
+                code: `.card {\n  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n}`,
+                explanation: 'box-shadow adds depth: X-offset, Y-offset, blur, and color. cursor: pointer shows the clickable hand icon on hover.'
+            },
+            {
+                id: 'css-hover-transition',
+                category: 'CSS Effects & Hover',
+                lang: 'CSS',
+                title: 'Smooth Hover Transition & Scale',
+                code: `.btn {\n  background: #18181b;\n  transition: all 0.2s ease;\n}\n.btn:hover {\n  background: #3f3f46;\n  transform: scale(1.03);\n}`,
+                explanation: 'transition animates property changes smoothly instead of snapping. :hover triggers when the mouse cursor is over the element.'
+            },
+            {
+                id: 'css-filter',
+                category: 'CSS Effects & Hover',
+                lang: 'CSS',
+                title: 'CSS Filters (Blur & Brightness)',
+                code: `.img-darken:hover {\n  filter: brightness(80%);\n}\n.glass-blur {\n  backdrop-filter: blur(8px);\n}`,
+                explanation: 'filter applies visual effects like blur(4px), brightness(80%), or grayscale(100%) to images and elements.'
+            },
+            {
+                id: 'css-media-query',
+                category: 'CSS Effects & Hover',
+                lang: 'CSS',
+                title: 'Responsive Mobile Media Query',
+                code: `@media (max-width: 768px) {\n  .container {\n    padding: 12px;\n  }\n  h1 {\n    font-size: 24px;\n  }\n}`,
+                explanation: 'Applies specific CSS rules only when the screen width is 768px or smaller (tablets and phones).'
+            }
+        ];
+
+        const categories = [
+            'All',
+            'HTML Boilerplate & Structure',
+            'HTML Text & Lists',
+            'HTML Links, Media & Tables',
+            'HTML Forms & Semantic',
+            'CSS Colors & Backgrounds',
+            'CSS Typography & Fonts',
+            'CSS Box Model & Borders',
+            'CSS Flexbox & Grid',
+            'CSS Effects & Hover'
+        ];
+
+        // App State
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let allExplanationsOpen = false;
+        const openExplanations = new Set();
+
+        // DOM References
+        const categoryTabsEl = document.getElementById('categoryTabs');
+        const snippetsListEl = document.getElementById('snippetsList');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+        const resultsCountEl = document.getElementById('resultsCount');
+        const emptyStateEl = document.getElementById('emptyState');
+        const toggleAllBtnEl = document.getElementById('toggleAllBtn');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategoryTabs();
+            renderSnippets();
+
+            searchInputEl.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                clearSearchBtnEl.classList.toggle('hidden', searchQuery.length === 0);
+                renderSnippets();
+            });
+        });
+
+        function renderCategoryTabs() {
+            categoryTabsEl.innerHTML = categories.map(cat => {
+                const isActive = cat === activeCategory;
+                const styles = isActive
+                    ? 'bg-zinc-900 text-white border-zinc-900'
+                    : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100 hover:text-zinc-900';
+
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')" 
+                        class="px-3 py-1 rounded-md border text-xs font-medium whitespace-nowrap transition ${styles}"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryTabs();
+            renderSnippets();
+        }
+
+        function clearSearch() {
+            searchInputEl.value = '';
+            searchQuery = '';
+            clearSearchBtnEl.classList.add('hidden');
+            searchInputEl.focus();
+            renderSnippets();
+        }
+
+        function resetFilters() {
+            activeCategory = 'All';
+            clearSearch();
+            renderCategoryTabs();
+            renderSnippets();
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderSnippets() {
+            const filtered = snippets.filter(item => {
+                const matchCat = activeCategory === 'All' || item.category === activeCategory;
+                const matchSearch = !searchQuery ||
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.code.toLowerCase().includes(searchQuery) ||
+                    item.explanation.toLowerCase().includes(searchQuery) ||
+                    item.category.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            resultsCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'snippet' : 'snippets'}`;
+
+            if (filtered.length === 0) {
+                snippetsListEl.innerHTML = '';
+                snippetsListEl.classList.add('hidden');
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            snippetsListEl.classList.remove('hidden');
+            emptyStateEl.classList.add('hidden');
+
+            snippetsListEl.innerHTML = filtered.map(item => {
+                const isHtml = item.lang === 'HTML';
+                const badgeClass = isHtml
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-sky-100 text-sky-800 border-sky-200';
+                const isOpen = allExplanationsOpen || openExplanations.has(item.id);
+
+                return `
+                    <div class="bg-white border border-zinc-200 rounded-xl p-3 sm:p-3.5 shadow-2xs">
+                        <!-- Top Header Row: Badge + Title + Action Buttons -->
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border shrink-0 ${badgeClass}">
+                                    ${item.lang}
+                                </span>
+                                <h2 class="text-xs sm:text-sm font-semibold text-zinc-900 truncate">
+                                    ${item.title}
+                                </h2>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button 
+                                    onclick="toggleExplanation('${item.id}')" 
+                                    title="Toggle explanation"
+                                    aria-label="Toggle explanation"
+                                    class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center transition ${isOpen ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100 hover:text-zinc-900'}"
+                                >
+                                    ?
+                                </button>
+                                <button 
+                                    onclick="copyCode(this, 'code-${item.id}')" 
+                                    class="px-3 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium flex items-center gap-1.5 transition active:scale-95"
+                                >
+                                    <span>Copy</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- High-Contrast Monospace Code Block -->
+                        <div class="bg-zinc-950 text-zinc-100 rounded-lg px-3 py-2.5 overflow-x-auto">
+                            <pre id="code-${item.id}" class="font-mono text-xs sm:text-[13px] leading-relaxed"><code>${escapeHtml(item.code)}</code></pre>
+                        </div>
+
+                        <!-- Collapsible Concise Explanation -->
+                        <div class="${isOpen ? 'block' : 'hidden'} mt-2 pt-2 border-t border-zinc-100 text-xs text-zinc-600 leading-relaxed">
+                            ${escapeHtml(item.explanation)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleExplanation(id) {
+            if (openExplanations.has(id)) {
+                openExplanations.delete(id);
+                allExplanationsOpen = false;
+                toggleAllBtnEl.textContent = 'Show All Explanations';
+            } else {
+                openExplanations.add(id);
+            }
+            renderSnippets();
+        }
+
+        function toggleAllExplanations() {
+            allExplanationsOpen = !allExplanationsOpen;
+            if (allExplanationsOpen) {
+                snippets.forEach(item => openExplanations.add(item.id));
+                toggleAllBtnEl.textContent = 'Hide All Explanations';
+            } else {
+                openExplanations.clear();
+                toggleAllBtnEl.textContent = 'Show All Explanations';
+            }
+            renderSnippets();
+        }
+
+        function copyCode(btn, codeId) {
+            const codeEl = document.getElementById(codeId);
+            if (!codeEl) return;
+
+            const text = codeEl.innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                feedbackCopyBtn(btn);
+                triggerToast();
+            } catch (err) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        feedbackCopyBtn(btn);
+                        triggerToast();
+                    });
+                }
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function feedbackCopyBtn(btn) {
+            if (btn.dataset.copied === 'true') return;
+            btn.dataset.copied = 'true';
+
+            const originalText = btn.innerHTML;
+            btn.className = 'px-3 h-7 rounded-lg bg-emerald-600 text-white text-xs font-medium flex items-center gap-1.5 transition';
+            btn.innerHTML = '<span>Copied!</span>';
+
+            setTimeout(() => {
+                btn.className = 'px-3 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium flex items-center gap-1.5 transition active:scale-95';
+                btn.innerHTML = originalText;
+                btn.dataset.copied = 'false';
+            }, 1400);
+        }
+
+        let toastTimer;
+        function triggerToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
